@@ -2,11 +2,11 @@
 
 The maths behind machine learning, for **Mathematical Foundations of AI (AI5002)** at FAST NUCES Islamabad. The course goes from cleaning data and fitting a line to training a neural network, with the optimization and probability needed along the way.
 
-<img src="assets/stats-course.svg" width="100%" alt="8 topics, 43 slide and note files, 483 pages">
+<img src="assets/stats-course.svg" width="100%" alt="8 topics, 45 slide and note files, 483 pages">
 
 <p align="center">
-<a href="#the-course-map"><img src="assets/card-slides.svg" width="272" alt="Slides and notes: 43 files in 8 topics."></a>
-<a href="#books"><img src="assets/card-books.svg" width="272" alt="Books and lecture notes: 4 books, matched to topics."></a>
+<a href="Slides/README.md"><img src="assets/card-slides.svg" width="272" alt="Slides and notes: 43 files in 8 topics."></a>
+<a href="Books/README.md"><img src="assets/card-books.svg" width="272" alt="Books and lecture notes: 4 books, matched to topics."></a>
 <a href="#assignments"><img src="assets/card-assignments.svg" width="272" alt="Assignments and code: PCA, LDA and regularization."></a>
 </p>
 
@@ -229,4 +229,4 @@ The official outline has 14 parts: [course content](Slides/course_content.pdf). 
 
 The slides and books belong to their authors and are shared here for study. Use the assignments to learn, not to submit as your own.
 
-[Advanced AI](../Advance%20AI/README.md) · [Semester overview](../README.md)
+[Slides and notes](Slides/README.md) · [Books](Books/README.md) · [Advanced AI](../Advance%20AI/README.md) · [Semester overview](../README.md)
