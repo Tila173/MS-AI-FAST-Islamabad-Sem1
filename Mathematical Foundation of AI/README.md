@@ -2,7 +2,7 @@
 
 The maths behind machine learning, for **Mathematical Foundations of AI (AI5002)** at FAST NUCES Islamabad. The course goes from cleaning data and fitting a line to training a neural network, with the optimization and probability needed along the way.
 
-<img src="assets/stats-course.svg" width="100%" alt="8 topics, 45 slide and note files, 483 pages">
+<img src="assets/stats-course.svg" width="100%" alt="8 topics, 43 slide and note files, 483 pages">
 
 <p align="center">
 <a href="Slides/README.md"><img src="assets/card-slides.svg" width="272" alt="Slides and notes: 43 files in 8 topics."></a>
