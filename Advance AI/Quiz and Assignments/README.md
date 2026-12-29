@@ -48,7 +48,7 @@ The paper improves A\* search for robots with three ideas: a heuristic weight th
 
 The paper's maps were only available as pictures, so they were re-drawn cell by cell and checked against the paper's own baseline. The speed result is reported as an open question, not as proof that the paper is wrong.
 
-**Files:** [Source code](adaptive_astar_code.zip) (Python). The IEEE-format report is also in this folder.
+**Files:** [Source code](adaptive_astar_code.zip) (Python) · [IEEE-format report](Assignment1_IEEE_Report.pdf)
 
 ---
 
@@ -72,7 +72,7 @@ The paper's maps were only available as pictures, so they were re-drawn cell by 
 > [!IMPORTANT]
 > The dataset is small, and the same people appear in both the training and test data. Expect lower accuracy for someone new.
 
-**Files:** [Notebook](Assignment2_App_Usage.ipynb) · [Report](Assignment2_Report.pdf) · [Dataset](App_Usage_Dataset.xlsx) · [Extracted features](extracted_features.csv)
+**Files:** [Notebook](Assignment2_App_Usage.ipynb) · [Report](Assignment2_Final_Report.pdf) · [Dataset](App_Usage_Dataset.xlsx) · [Extracted features](extracted_features.csv)
 
 ---
 
@@ -86,7 +86,7 @@ The paper's maps were only available as pictures, so they were re-drawn cell by 
 - **Proposed method:** TextRank picks the key sentences, then BART, PEGASUS and T5 models write the summary.
 - **Fact checking:** FactCC, QA-Eval and BERTScore test the result. If it fails, the summary is written again with stricter limits.
 
-**Files:** [Method diagram](Summarization.drawio.pdf). The literature review is also in this folder.
+**Files:** [Literature review](Phase1_Literature_Review.pdf) · [Method diagram](Summarization_Method.pdf)
 
 ---
 
