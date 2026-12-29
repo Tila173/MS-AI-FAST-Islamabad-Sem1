@@ -1,0 +1,118 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Aug 24 15:24:33 2026
+
+@author: Javaria
+"""
+
+# ============================================================
+# DIRECT LDA IMPLEMENTATION
+# Iris Dataset
+# 4 Features -> 2 LDA Components
+# ============================================================
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+
+
+# ------------------------------------------------------------
+# 1. Load Iris dataset
+# ------------------------------------------------------------
+
+iris = load_iris()
+
+X = iris.data
+y = iris.target
+
+print("Original X shape:")
+print(X.shape)
+
+print("\nClass labels:")
+print(y)
+
+print("\nClass names:")
+print(iris.target_names)
+
+
+# ------------------------------------------------------------
+# 2. Standardize the data
+# ------------------------------------------------------------
+
+scaler = StandardScaler()
+
+X_scaled = scaler.fit_transform(X)
+
+print("\nStandardized X:")
+print(X_scaled[:5])
+
+
+# ------------------------------------------------------------
+# 3. Create LDA model
+# ------------------------------------------------------------
+
+lda = LinearDiscriminantAnalysis(n_components=2)
+
+
+# ------------------------------------------------------------
+# 4. Fit LDA using X and class labels y
+# ------------------------------------------------------------
+
+X_lda = lda.fit_transform(X_scaled, y)
+
+
+# ------------------------------------------------------------
+# 5. Display results
+# ------------------------------------------------------------
+
+print("\n" + "=" * 60)
+print("LDA RESULTS")
+print("=" * 60)
+
+print("\nOriginal shape:")
+print(X.shape)
+
+print("\nLDA transformed shape:")
+print(X_lda.shape)
+
+print("\nFirst 10 LDA samples:")
+print(X_lda[:10])
+
+
+# ------------------------------------------------------------
+# 6. LDA components
+# ------------------------------------------------------------
+
+print("\nLDA coefficients:")
+print(lda.coef_)
+
+print("\nLDA scalings:")
+print(lda.scalings_)
+
+
+# ------------------------------------------------------------
+# 7. Plot LDA result
+# ------------------------------------------------------------
+
+plt.figure(figsize=(8, 6))
+
+for class_value in np.unique(y):
+
+    plt.scatter(
+        X_lda[y == class_value, 0],
+        X_lda[y == class_value, 1],
+        label=iris.target_names[class_value]
+    )
+
+plt.xlabel("LD1")
+plt.ylabel("LD2")
+
+plt.title("Iris Dataset - LDA Projection")
+
+plt.legend()
+plt.grid(True)
+
+plt.show()

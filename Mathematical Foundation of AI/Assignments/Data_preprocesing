@@ -1,0 +1,306 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Aug 24 13:45:00 2026
+
+@author: Javaria
+"""
+
+# ============================================================
+# HANDLING CATEGORICAL DATA
+# Ordinal Encoding and One-Hot Encoding
+# ============================================================
+
+import pandas as pd
+import numpy as np
+
+from sklearn.preprocessing import OrdinalEncoder
+from sklearn.preprocessing import OneHotEncoder
+
+
+# ============================================================
+# STEP 1: CREATE A SMALL DATASET
+# ============================================================
+
+data = {
+    "Student": ["A", "B", "C", "D", "E"],
+    "Size": ["Small", "Medium", "Large", "Medium", "Small"],
+    "Color": ["Red", "Blue", "Green", "Red", "Blue"],
+    "Marks": [75, 82, 91, 68, 88]
+}
+
+df = pd.DataFrame(data)
+
+print("=" * 70)
+print("ORIGINAL DATASET")
+print("=" * 70)
+
+print(df)
+
+
+# ============================================================
+# STEP 2: UNDERSTAND THE FEATURES
+# ============================================================
+
+print("\n" + "=" * 70)
+print("UNDERSTANDING THE FEATURES")
+print("=" * 70)
+
+print("""
+Size  -> ORDINAL FEATURE
+        Small < Medium < Large
+
+Color -> NOMINAL FEATURE
+        Red, Blue, Green
+        No natural order
+
+Marks -> NUMERICAL FEATURE
+""")
+
+
+# ============================================================
+# STEP 3: MANUAL ORDINAL ENCODING
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 1: MANUAL ORDINAL ENCODING")
+print("=" * 70)
+
+# Define the natural order
+size_mapping = {
+    "Small": 0,
+    "Medium": 1,
+    "Large": 2
+}
+
+print("\nMapping:")
+print("Small  -> 0")
+print("Medium -> 1")
+print("Large  -> 2")
+
+# Apply mapping
+df["Size_Manual"] = df["Size"].map(size_mapping)
+
+print("\nOriginal Size:")
+print(df["Size"].values)
+
+print("\nEncoded Size:")
+print(df["Size_Manual"].values)
+
+
+# ============================================================
+# STEP 4: ORDINAL ENCODING USING SCIKIT-LEARN
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 2: ORDINAL ENCODING USING SCIKIT-LEARN")
+print("=" * 70)
+
+ordinal_encoder = OrdinalEncoder(
+    categories=[["Small", "Medium", "Large"]]
+)
+
+size_encoded = ordinal_encoder.fit_transform(
+    df[["Size"]]
+)
+
+print("\nEncoded Size:")
+print(size_encoded)
+
+print("\nCategories learned by encoder:")
+print(ordinal_encoder.categories_)
+
+
+# ============================================================
+# STEP 5: WHY NOT INTEGER ENCODE NOMINAL DATA?
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 3: PROBLEM WITH INTEGER ENCODING FOR NOMINAL DATA")
+print("=" * 70)
+
+# Suppose we incorrectly encode Color
+wrong_color_mapping = {
+    "Red": 0,
+    "Blue": 1,
+    "Green": 2
+}
+
+wrong_color = df["Color"].map(wrong_color_mapping)
+
+print("\nOriginal Color:")
+print(df["Color"].values)
+
+print("\nWRONG integer encoding:")
+print(wrong_color.values)
+
+print("""
+Problem:
+
+Red   -> 0
+Blue  -> 1
+Green -> 2
+
+The model may incorrectly assume:
+
+Green > Blue > Red
+
+But colors have NO natural order.
+""")
+
+
+# ============================================================
+# STEP 6: MANUAL ONE-HOT ENCODING
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 4: MANUAL ONE-HOT ENCODING")
+print("=" * 70)
+
+print("""
+Red   -> [1, 0, 0]
+Blue  -> [0, 1, 0]
+Green -> [0, 0, 1]
+""")
+
+manual_one_hot = []
+
+for color in df["Color"]:
+
+    if color == "Red":
+        manual_one_hot.append([1, 0, 0])
+
+    elif color == "Blue":
+        manual_one_hot.append([0, 1, 0])
+
+    elif color == "Green":
+        manual_one_hot.append([0, 0, 1])
+
+
+manual_one_hot = np.array(manual_one_hot)
+
+print("One-Hot Encoded Color:")
+print(manual_one_hot)
+
+
+# ============================================================
+# STEP 7: ONE-HOT ENCODING USING SCIKIT-LEARN
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 5: ONE-HOT ENCODING USING SCIKIT-LEARN")
+print("=" * 70)
+
+onehot_encoder = OneHotEncoder(
+    sparse_output=False
+)
+
+color_encoded = onehot_encoder.fit_transform(
+    df[["Color"]]
+)
+
+print("\nCategories:")
+print(onehot_encoder.categories_)
+
+print("\nOne-Hot Encoded Color:")
+print(color_encoded)
+
+
+# ============================================================
+# STEP 8: CREATE COLUMN NAMES FOR ONE-HOT FEATURES
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 6: ONE-HOT FEATURE NAMES")
+print("=" * 70)
+
+color_columns = onehot_encoder.get_feature_names_out(
+    ["Color"]
+)
+
+print(color_columns)
+
+
+# ============================================================
+# STEP 9: CREATE FINAL NUMERICAL DATAFRAME
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 7: FINAL NUMERICAL DATASET")
+print("=" * 70)
+
+# Create DataFrame for ordinal feature
+size_df = pd.DataFrame(
+    size_encoded,
+    columns=["Size_Encoded"]
+)
+
+# Create DataFrame for one-hot features
+color_df = pd.DataFrame(
+    color_encoded,
+    columns=color_columns
+)
+
+# Numerical feature
+marks_df = df[["Marks"]].reset_index(drop=True)
+
+# Combine everything
+final_df = pd.concat(
+    [size_df, color_df, marks_df],
+    axis=1
+)
+
+print(final_df)
+
+
+# ============================================================
+# STEP 10: CONVERT TO NUMPY MATRIX
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 8: FINAL FEATURE MATRIX X")
+print("=" * 70)
+
+X = final_df.values
+
+print("X =")
+print(X)
+
+
+# ============================================================
+# STEP 11: SHOW THE DIMENSIONS
+# ============================================================
+
+print("\n" + "=" * 70)
+print("DIMENSIONS")
+print("=" * 70)
+
+print("Number of samples :", X.shape[0])
+print("Number of features:", X.shape[1])
+
+
+# ============================================================
+# FINAL SUMMARY
+# ============================================================
+
+print("\n" + "=" * 70)
+print("SUMMARY")
+print("=" * 70)
+
+print("""
+Categorical Data
+       |
+       +----------------------+
+       |                      |
+    ORDINAL                 NOMINAL
+       |                      |
+       |                      |
+Ordinal Encoding       One-Hot Encoding
+       |                      |
+Small  -> 0             Red   -> [1,0,0]
+Medium -> 1             Blue  -> [0,1,0]
+Large  -> 2             Green -> [0,0,1]
+
+
+Final numerical matrix X can now be used
+by machine-learning algorithms.
+""")

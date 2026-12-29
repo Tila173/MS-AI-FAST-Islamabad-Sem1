@@ -1,0 +1,504 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Wed Aug 26 18:44:27 2026
+
+@author: Javaria
+"""
+
+
+
+# ============================================================
+# LINEAR DISCRIMINANT ANALYSIS (LDA)
+# REAL DATA: IRIS DATASET
+#
+# 4 Features -> 2 LDA dimensions
+# 3 Classes
+# ============================================================
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+# ============================================================
+# STEP 1: LOAD THE REAL DATASET
+# ============================================================
+
+print("=" * 70)
+print("STEP 1: LOAD IRIS DATASET")
+print("=" * 70)
+
+iris = load_iris()
+
+X = iris.data
+y = iris.target
+
+feature_names = iris.feature_names
+class_names = iris.target_names
+
+
+print("\nFeature names:")
+print(feature_names)
+
+print("\nClass names:")
+print(class_names)
+
+print("\nShape of X:")
+print(X.shape)
+
+print("\nShape of y:")
+print(y.shape)
+
+
+# ============================================================
+# STEP 2: DISPLAY THE DATA
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 2: FIRST 10 SAMPLES")
+print("=" * 70)
+
+df = pd.DataFrame(
+    X,
+    columns=feature_names
+)
+
+df["Class"] = y
+df["Species"] = [class_names[i] for i in y]
+
+print(df.head(10))
+
+
+# ============================================================
+# STEP 3: CHECK THE NUMBER OF CLASSES
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 3: CLASSES")
+print("=" * 70)
+
+classes = np.unique(y)
+
+print("Classes:", classes)
+
+print("Number of classes:", len(classes))
+
+print("\nMaximum number of LDA dimensions:")
+print("c - 1 =", len(classes) - 1)
+
+
+# ============================================================
+# STEP 4: STANDARDIZE THE FEATURES
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 4: STANDARDIZATION")
+print("=" * 70)
+
+scaler = StandardScaler()
+
+X_scaled = scaler.fit_transform(X)
+
+print("\nFirst 5 standardized samples:")
+print(X_scaled[:5])
+
+
+# ============================================================
+# STEP 5: CALCULATE THE MEAN OF EACH CLASS
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 5: CLASS MEANS")
+print("=" * 70)
+
+class_means = {}
+
+for c in classes:
+
+    X_class = X_scaled[y == c]
+
+    mean_vector = np.mean(X_class, axis=0)
+
+    class_means[c] = mean_vector
+
+    print("\nClass:", c)
+    print("Species:", class_names[c])
+    print("Number of samples:", len(X_class))
+
+    print("Mean vector:")
+    print(mean_vector)
+
+
+# ============================================================
+# STEP 6: CALCULATE WITHIN-CLASS SCATTER SW
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 6: WITHIN-CLASS SCATTER MATRIX SW")
+print("=" * 70)
+
+n_features = X_scaled.shape[1]
+
+SW = np.zeros((n_features, n_features))
+
+for c in classes:
+
+    X_class = X_scaled[y == c]
+
+    mu = class_means[c]
+
+    # Deviations from class mean
+    deviations = X_class - mu
+
+    # Scatter matrix for this class
+    S_class = deviations.T @ deviations
+
+    print("\n--------------------------------------")
+    print("Class:", c, class_names[c])
+    print("--------------------------------------")
+
+    print("\nClass scatter matrix:")
+    print(S_class)
+
+    # Add to total within-class scatter
+    SW += S_class
+
+
+print("\n======================================")
+print("TOTAL WITHIN-CLASS SCATTER SW")
+print("======================================")
+
+print(SW)
+
+
+# ============================================================
+# STEP 7: CALCULATE OVERALL MEAN
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 7: OVERALL MEAN")
+print("=" * 70)
+
+overall_mean = np.mean(X_scaled, axis=0)
+
+print("\nOverall mean:")
+print(overall_mean)
+
+
+# ============================================================
+# STEP 8: CALCULATE BETWEEN-CLASS SCATTER SB
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 8: BETWEEN-CLASS SCATTER MATRIX SB")
+print("=" * 70)
+
+SB = np.zeros((n_features, n_features))
+
+N = len(X_scaled)
+
+for c in classes:
+
+    X_class = X_scaled[y == c]
+
+    Nk = len(X_class)
+
+    mu_k = class_means[c]
+
+    difference = (
+        mu_k - overall_mean
+    ).reshape(-1, 1)
+
+    # Between-class contribution
+    SB_class = Nk * (difference @ difference.T)
+
+    print("\n--------------------------------------")
+    print("Class:", c, class_names[c])
+    print("--------------------------------------")
+
+    print("\nNk =", Nk)
+
+    print("\nmu_k - overall_mean:")
+    print(difference)
+
+    print("\nClass contribution to SB:")
+    print(SB_class)
+
+    SB += SB_class
+
+
+print("\n======================================")
+print("TOTAL BETWEEN-CLASS SCATTER SB")
+print("======================================")
+
+print(SB)
+
+
+# ============================================================
+# STEP 9: CALCULATE SW INVERSE
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 9: INVERSE OF SW")
+print("=" * 70)
+
+SW_inverse = np.linalg.inv(SW)
+
+print("\nSW^(-1):")
+print(SW_inverse)
+
+
+# ============================================================
+# STEP 10: FORM THE LDA MATRIX
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 10: FORM SW^(-1) SB")
+print("=" * 70)
+
+A = SW_inverse @ SB
+
+print("\nA = SW^(-1) SB")
+print(A)
+
+
+# ============================================================
+# STEP 11: EIGENVALUES AND EIGENVECTORS
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 11: EIGENVALUES AND EIGENVECTORS")
+print("=" * 70)
+
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+print("\nEigenvalues:")
+print(eigenvalues)
+
+print("\nEigenvectors:")
+print(eigenvectors)
+
+
+# ============================================================
+# STEP 12: SORT EIGENVALUES
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 12: SORT EIGENVALUES")
+print("=" * 70)
+
+# Sort from largest to smallest
+idx = np.argsort(eigenvalues)[::-1]
+
+eigenvalues = eigenvalues[idx]
+
+eigenvectors = eigenvectors[:, idx]
+
+print("\nSorted eigenvalues:")
+print(eigenvalues)
+
+print("\nSorted eigenvectors:")
+print(eigenvectors)
+
+
+# ============================================================
+# STEP 13: SELECT c-1 EIGENVECTORS
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 13: SELECT LDA DIRECTIONS")
+print("=" * 70)
+
+n_components = len(classes) - 1
+
+W = eigenvectors[:, :n_components]
+
+print("\nNumber of LDA dimensions:")
+print(n_components)
+
+print("\nProjection matrix W:")
+print(W)
+
+
+# ============================================================
+# STEP 14: PROJECT DATA
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 14: PROJECT DATA")
+print("=" * 70)
+
+print("\nFormula:")
+print("Z = X W")
+
+Z = X_scaled @ W
+
+print("\nOriginal X shape:")
+print(X_scaled.shape)
+
+print("\nProjection matrix W shape:")
+print(W.shape)
+
+print("\nProjected Z shape:")
+print(Z.shape)
+
+print("\nFirst 10 projected samples:")
+print(Z[:10])
+
+
+# ============================================================
+# STEP 15: CREATE LDA DATAFRAME
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 15: LDA DATAFRAME")
+print("=" * 70)
+
+lda_df = pd.DataFrame(
+    Z,
+    columns=["LD1", "LD2"]
+)
+
+lda_df["Class"] = y
+
+lda_df["Species"] = [
+    class_names[i] for i in y
+]
+
+print(lda_df.head(10))
+
+
+# ============================================================
+# STEP 16: PRINT EIGENVALUE CONTRIBUTION
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 16: EIGENVALUE INFORMATION")
+print("=" * 70)
+
+# Keep only positive eigenvalues
+positive_eigenvalues = eigenvalues[
+    eigenvalues > 1e-10
+]
+
+explained = (
+    positive_eigenvalues
+    / np.sum(positive_eigenvalues)
+    * 100
+)
+
+for i, value in enumerate(explained):
+
+    print(
+        f"LD{i+1}: "
+        f"{value:.2f}% of discriminant information"
+    )
+
+
+# ============================================================
+# STEP 17: VISUALIZE ORIGINAL DATA
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 17: VISUALIZATION")
+print("=" * 70)
+
+plt.figure(figsize=(8, 6))
+
+for c in classes:
+
+    plt.scatter(
+        X_scaled[y == c, 0],
+        X_scaled[y == c, 1],
+        label=class_names[c]
+    )
+
+plt.xlabel("Standardized Feature 1")
+plt.ylabel("Standardized Feature 2")
+
+plt.title(
+    "Iris Dataset - Original Feature Space"
+)
+
+plt.legend()
+plt.grid(True)
+
+plt.show()
+
+
+# ============================================================
+# STEP 18: VISUALIZE LDA RESULT
+# ============================================================
+
+plt.figure(figsize=(8, 6))
+
+for c in classes:
+
+    plt.scatter(
+        Z[y == c, 0],
+        Z[y == c, 1],
+        label=class_names[c]
+    )
+
+plt.xlabel("LD1")
+plt.ylabel("LD2")
+
+plt.title(
+    "Iris Dataset - LDA Projection (4D → 2D)"
+)
+
+plt.legend()
+plt.grid(True)
+
+plt.show()
+
+
+# ============================================================
+# STEP 19: FINAL SUMMARY
+# ============================================================
+
+print("\n" + "=" * 70)
+print("FINAL LDA SUMMARY")
+print("=" * 70)
+
+print("""
+Original number of features:
+4
+
+Number of classes:
+3
+
+Maximum LDA dimensions:
+c - 1 = 2
+
+Therefore:
+
+4D  ----LDA---->  2D
+
+Main steps:
+
+1. Standardize X
+2. Calculate class means
+3. Calculate SW
+4. Calculate SB
+5. Calculate SW^(-1) SB
+6. Find eigenvalues/eigenvectors
+7. Sort eigenvalues
+8. Select the largest c-1 eigenvectors
+9. Form W
+10. Calculate Z = XW
+""")
+
+print("Final projection matrix W:")
+print(W)
+
+print("\nFinal projected data shape:")
+print(Z.shape)
+
+print("\nDone!")

@@ -1,0 +1,641 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Aug 24 15:19:48 2026
+
+@author: Javaria
+"""
+
+# ============================================================
+# FISHER'S LINEAR DISCRIMINANT ANALYSIS (LDA)
+# Complete Manual Calculation in Python
+#
+# Same data used in the manual example
+#
+# Class 1:
+# (1,1), (2,1), (1,2)
+#
+# Class 2:
+# (5,5), (6,5), (5,6)
+# ============================================================
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+np.set_printoptions(precision=4, suppress=True)
+
+
+# ============================================================
+# STEP 1: CREATE THE DATA
+# ============================================================
+
+print("=" * 70)
+print("STEP 1: ORIGINAL DATA")
+print("=" * 70)
+
+# Class 1
+X1 = np.array([
+    [1, 1],
+    [2, 1],
+    [1, 2]
+], dtype=float)
+
+# Class 2
+X2 = np.array([
+    [5, 5],
+    [6, 5],
+    [5, 6]
+], dtype=float)
+
+print("\nClass 1:")
+print(X1)
+
+print("\nClass 2:")
+print(X2)
+
+print("\nNumber of samples in Class 1:", len(X1))
+print("Number of samples in Class 2:", len(X2))
+
+
+# ============================================================
+# STEP 2: CALCULATE CLASS MEANS
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 2: CLASS MEANS")
+print("=" * 70)
+
+# Mean of Class 1
+mu1 = np.mean(X1, axis=0)
+
+# Mean of Class 2
+mu2 = np.mean(X2, axis=0)
+
+print("\nMean of Class 1:")
+print("mu1 =", mu1)
+
+print("\nMean of Class 2:")
+print("mu2 =", mu2)
+
+
+# Manual calculation printed
+print("\nManual calculation:")
+
+print("mu1 = [(1+2+1)/3 , (1+1+2)/3]")
+print("    =", mu1)
+
+print("\nmu2 = [(5+6+5)/3 , (5+5+6)/3]")
+print("    =", mu2)
+
+
+# ============================================================
+# STEP 3: CALCULATE DEVIATIONS FROM CLASS MEANS
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 3: DEVIATION FROM CLASS MEANS")
+print("=" * 70)
+
+print("\nClass 1 deviations: x - mu1")
+
+D1 = X1 - mu1
+
+print(D1)
+
+print("\nClass 2 deviations: x - mu2")
+
+D2 = X2 - mu2
+
+print(D2)
+
+
+# ============================================================
+# STEP 4: CALCULATE OUTER PRODUCTS FOR CLASS 1
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 4: OUTER PRODUCTS FOR CLASS 1")
+print("=" * 70)
+
+S1 = np.zeros((2, 2))
+
+for i, d in enumerate(D1):
+
+    outer = np.outer(d, d)
+
+    print(f"\nSample {i+1} deviation:")
+    print(d)
+
+    print("\nOuter product:")
+    print("d d^T =")
+    print(outer)
+
+    S1 += outer
+
+
+print("\n-----------------------------------")
+print("Within-class scatter for Class 1")
+print("-----------------------------------")
+
+print("S1 =")
+print(S1)
+
+
+# ============================================================
+# STEP 5: CALCULATE OUTER PRODUCTS FOR CLASS 2
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 5: OUTER PRODUCTS FOR CLASS 2")
+print("=" * 70)
+
+S2 = np.zeros((2, 2))
+
+for i, d in enumerate(D2):
+
+    outer = np.outer(d, d)
+
+    print(f"\nSample {i+1} deviation:")
+    print(d)
+
+    print("\nOuter product:")
+    print("d d^T =")
+    print(outer)
+
+    S2 += outer
+
+
+print("\n-----------------------------------")
+print("Within-class scatter for Class 2")
+print("-----------------------------------")
+
+print("S2 =")
+print(S2)
+
+
+# ============================================================
+# STEP 6: CALCULATE WITHIN-CLASS SCATTER SW
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 6: WITHIN-CLASS SCATTER MATRIX SW")
+print("=" * 70)
+
+print("\nFormula:")
+print("SW = S1 + S2")
+
+SW = S1 + S2
+
+print("\nS1 =")
+print(S1)
+
+print("\nS2 =")
+print(S2)
+
+print("\nSW =")
+print(SW)
+
+
+# ============================================================
+# STEP 7: CALCULATE BETWEEN-CLASS SCATTER SB
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 7: BETWEEN-CLASS SCATTER MATRIX SB")
+print("=" * 70)
+
+print("\nFormula for two classes:")
+print("SB = (mu1 - mu2)(mu1 - mu2)^T")
+
+mean_difference = mu1 - mu2
+
+print("\nmu1 - mu2 =")
+print(mean_difference)
+
+SB = np.outer(mean_difference, mean_difference)
+
+print("\nSB =")
+print(SB)
+
+
+# ============================================================
+# STEP 8: CALCULATE INVERSE OF SW
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 8: INVERSE OF SW")
+print("=" * 70)
+
+SW_inverse = np.linalg.inv(SW)
+
+print("\nSW =")
+print(SW)
+
+print("\nSW^(-1) =")
+print(SW_inverse)
+
+# Verification
+print("\nVerification: SW^(-1) @ SW")
+print(SW_inverse @ SW)
+
+
+# ============================================================
+# STEP 9: CALCULATE SW^(-1) SB
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 9: LDA MATRIX")
+print("=" * 70)
+
+print("\nFormula:")
+print("A = SW^(-1) SB")
+
+A = SW_inverse @ SB
+
+print("\nSW^(-1) =")
+print(SW_inverse)
+
+print("\nSB =")
+print(SB)
+
+print("\nA = SW^(-1) SB =")
+print(A)
+
+
+# ============================================================
+# STEP 10: EIGENVALUES AND EIGENVECTORS
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 10: EIGENVALUES AND EIGENVECTORS")
+print("=" * 70)
+
+print("\nWe solve:")
+print("SW^(-1) SB w = lambda w")
+
+eigenvalues, eigenvectors = np.linalg.eig(A)
+
+print("\nEigenvalues:")
+print(eigenvalues)
+
+print("\nEigenvectors:")
+print(eigenvectors)
+
+
+# ============================================================
+# STEP 11: SORT EIGENVALUES FROM LARGEST TO SMALLEST
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 11: SORT EIGENVALUES")
+print("=" * 70)
+
+# Sort eigenvalues in descending order
+idx = np.argsort(eigenvalues)[::-1]
+
+eigenvalues = eigenvalues[idx]
+eigenvectors = eigenvectors[:, idx]
+
+print("\nSorted eigenvalues:")
+print(eigenvalues)
+
+print("\nCorresponding eigenvectors:")
+print(eigenvectors)
+
+
+# ============================================================
+# STEP 12: SELECT EIGENVECTOR WITH LARGEST EIGENVALUE
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 12: SELECT BEST LDA DIRECTION")
+print("=" * 70)
+
+largest_eigenvalue = eigenvalues[0]
+
+w = eigenvectors[:, 0]
+
+print("\nLargest eigenvalue:")
+print(largest_eigenvalue)
+
+print("\nCorresponding eigenvector:")
+print(w)
+
+
+# ============================================================
+# STEP 13: NORMALIZE THE EIGENVECTOR
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 13: NORMALIZE w")
+print("=" * 70)
+
+norm_w = np.linalg.norm(w)
+
+w_normalized = w / norm_w
+
+print("\nOriginal eigenvector:")
+print(w)
+
+print("\nNorm of w:")
+print(norm_w)
+
+print("\nNormalized w:")
+print(w_normalized)
+
+print("\nFor this example, the direction should be approximately:")
+print("[0.7071, 0.7071]")
+
+
+# ============================================================
+# STEP 14: VERIFY THE EIGENVALUE EQUATION
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 14: VERIFY EIGENVALUE EQUATION")
+print("=" * 70)
+
+left_side = A @ w_normalized
+right_side = largest_eigenvalue * w_normalized
+
+print("\nLeft side:")
+print("A @ w =")
+print(left_side)
+
+print("\nRight side:")
+print("lambda @ w =")
+print(right_side)
+
+print("\nThey should be approximately equal.")
+
+
+# ============================================================
+# STEP 15: PROJECT CLASS 1 ONTO LDA DIRECTION
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 15: PROJECT CLASS 1")
+print("=" * 70)
+
+print("\nProjection formula:")
+print("z = X w")
+
+Z1 = X1 @ w_normalized
+
+for i in range(len(X1)):
+
+    print(
+        f"\nPoint {i+1}: {X1[i]}"
+    )
+
+    print(
+        f"z = ({X1[i,0]:.0f})({w_normalized[0]:.4f}) "
+        f"+ ({X1[i,1]:.0f})({w_normalized[1]:.4f})"
+    )
+
+    print(f"z = {Z1[i]:.4f}")
+
+
+print("\nClass 1 projected values:")
+print(Z1)
+
+
+# ============================================================
+# STEP 16: PROJECT CLASS 2
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 16: PROJECT CLASS 2")
+print("=" * 70)
+
+Z2 = X2 @ w_normalized
+
+for i in range(len(X2)):
+
+    print(
+        f"\nPoint {i+1}: {X2[i]}"
+    )
+
+    print(
+        f"z = ({X2[i,0]:.0f})({w_normalized[0]:.4f}) "
+        f"+ ({X2[i,1]:.0f})({w_normalized[1]:.4f})"
+    )
+
+    print(f"z = {Z2[i]:.4f}")
+
+
+print("\nClass 2 projected values:")
+print(Z2)
+
+
+# ============================================================
+# STEP 17: CALCULATE PROJECTED CLASS MEANS
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 17: PROJECTED CLASS MEANS")
+print("=" * 70)
+
+projected_mean1 = np.mean(Z1)
+projected_mean2 = np.mean(Z2)
+
+print("\nProjected mean of Class 1:")
+print(projected_mean1)
+
+print("\nProjected mean of Class 2:")
+print(projected_mean2)
+
+print("\nDistance between projected means:")
+
+mean_distance = abs(projected_mean1 - projected_mean2)
+
+print(mean_distance)
+
+
+# ============================================================
+# STEP 18: CALCULATE WITHIN-CLASS PROJECTED SCATTER
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 18: WITHIN-CLASS SCATTER AFTER PROJECTION")
+print("=" * 70)
+
+s1_squared = np.sum((Z1 - projected_mean1) ** 2)
+s2_squared = np.sum((Z2 - projected_mean2) ** 2)
+
+within_projected = s1_squared + s2_squared
+
+print("\nClass 1 projected scatter:")
+print("s1^2 =", s1_squared)
+
+print("\nClass 2 projected scatter:")
+print("s2^2 =", s2_squared)
+
+print("\nTotal within-class projected scatter:")
+print("s1^2 + s2^2 =", within_projected)
+
+
+# ============================================================
+# STEP 19: CALCULATE FISHER CRITERION
+# ============================================================
+
+print("\n" + "=" * 70)
+print("STEP 19: FISHER CRITERION")
+print("=" * 70)
+
+fisher_value = (
+    (projected_mean1 - projected_mean2) ** 2
+    / (s1_squared + s2_squared)
+)
+
+print("\nFormula:")
+print("J(w) = (mean1 - mean2)^2 / (s1^2 + s2^2)")
+
+print("\nFisher criterion:")
+print("J(w) =", fisher_value)
+
+print("\nLargest eigenvalue:")
+print("lambda =", largest_eigenvalue)
+
+print("\nThey should be approximately equal.")
+
+
+# ============================================================
+# STEP 20: FINAL RESULTS
+# ============================================================
+
+print("\n" + "=" * 70)
+print("FINAL LDA RESULTS")
+print("=" * 70)
+
+print("\nClass 1 mean:")
+print(mu1)
+
+print("\nClass 2 mean:")
+print(mu2)
+
+print("\nWithin-class scatter SW:")
+print(SW)
+
+print("\nBetween-class scatter SB:")
+print(SB)
+
+print("\nLDA matrix SW^(-1) SB:")
+print(A)
+
+print("\nLargest eigenvalue:")
+print(largest_eigenvalue)
+
+print("\nOptimal LDA direction w*:")
+print(w_normalized)
+
+print("\nClass 1 after projection:")
+print(Z1)
+
+print("\nClass 2 after projection:")
+print(Z2)
+
+
+# ============================================================
+# STEP 21: VISUALIZATION
+# ============================================================
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+
+# ------------------------------------------------------------
+# LEFT: ORIGINAL 2D DATA
+# ------------------------------------------------------------
+
+axes[0].scatter(
+    X1[:, 0],
+    X1[:, 1],
+    s=100,
+    label="Class 1"
+)
+
+axes[0].scatter(
+    X2[:, 0],
+    X2[:, 1],
+    s=100,
+    marker="^",
+    label="Class 2"
+)
+
+# Plot class means
+axes[0].scatter(
+    mu1[0],
+    mu1[1],
+    s=180,
+    marker="X"
+)
+
+axes[0].scatter(
+    mu2[0],
+    mu2[1],
+    s=180,
+    marker="X"
+)
+
+# Draw LDA direction
+origin = np.array([0, 0])
+
+axes[0].quiver(
+    origin[0],
+    origin[1],
+    w_normalized[0] * 7,
+    w_normalized[1] * 7,
+    angles="xy",
+    scale_units="xy",
+    scale=1,
+    width=0.006
+)
+
+axes[0].set_xlabel("Feature 1")
+axes[0].set_ylabel("Feature 2")
+axes[0].set_title("Original 2D Data and LDA Direction")
+axes[0].legend()
+axes[0].grid(True)
+
+
+# ------------------------------------------------------------
+# RIGHT: 1D PROJECTED DATA
+# ------------------------------------------------------------
+
+y1 = np.zeros(len(Z1))
+y2 = np.zeros(len(Z2))
+
+axes[1].scatter(
+    Z1,
+    y1,
+    s=120,
+    label="Class 1"
+)
+
+axes[1].scatter(
+    Z2,
+    y2,
+    s=120,
+    marker="^",
+    label="Class 2"
+)
+
+axes[1].axvline(
+    projected_mean1,
+    linestyle="--"
+)
+
+axes[1].axvline(
+    projected_mean2,
+    linestyle="--"
+)
+
+axes[1].set_xlabel("LDA projection z")
+axes[1].set_yticks([])
+axes[1].set_title("Data After LDA: 2D → 1D")
+axes[1].legend()
+axes[1].grid(True)
+
+
+plt.tight_layout()
+plt.show()
